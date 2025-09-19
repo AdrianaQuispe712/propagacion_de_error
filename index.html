@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propagación del Error - Problemas Físicos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <header class="bg-blue-600 text-white text-center py-6 mb-8">
+        <h1 class="text-3xl font-bold">Propagación del Error en Problemas Físicos</h1>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 space-y-12">
+
+        
+        <section class="bg-white p-6 rounded-lg shadow">
+            <h2 class="text-2xl font-bold mb-4">1. Decaimiento Radioactivo</h2>
+            <p class="mb-4">Determine la edad de las huellas usando la desintegración del Carbono-14 y considere propagación de errores.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block mb-1 font-semibold">Porcentaje restante (%)</label>
+                    <input type="number" id="porcentaje" class="border p-2 w-full rounded" value="77.45">
+                </div>
+                <div>
+                    <label class="block mb-1 font-semibold">Error en porcentaje (%)</label>
+                    <input type="number" id="errorPorcentaje" class="border p-2 w-full rounded" value="0.5">
+                </div>
+            </div>
+
+            <button onclick="calcularDecaimiento()" class="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Calcular</button>
+
+            <p class="mt-4 font-semibold">Edad estimada: <span id="resultadoDecaimiento"></span> años</p>
+            <p class="mt-1 font-semibold text-gray-600">Error estimado: <span id="errorDecaimiento"></span> años</p>
+        </section>
+
+        
+        <section class="bg-white p-6 rounded-lg shadow">
+            <h2 class="text-2xl font-bold mb-4">2. Ley de Enfriamiento de Newton</h2>
+            <p class="mb-4">Determine la hora de la muerte considerando la temperatura corporal y del ambiente con propagación de errores.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block mb-1 font-semibold">Temperatura inicial del cuerpo (°F)</label>
+                    <input type="number" id="T0" class="border p-2 w-full rounded" value="98.6">
+                </div>
+                <div>
+                    <label class="block mb-1 font-semibold">Temperatura ambiente (°F)</label>
+                    <input type="number" id="Ts" class="border p-2 w-full rounded" value="69">
+                </div>
+                <div>
+                    <label class="block mb-1 font-semibold">Temperatura al primer chequeo (°F)</label>
+                    <input type="number" id="T1" class="border p-2 w-full rounded" value="79.5">
+                </div>
+                <div>
+                    <label class="block mb-1 font-semibold">Temperatura al segundo chequeo (°F)</label>
+                    <input type="number" id="T2" class="border p-2 w-full rounded" value="78.0">
+                </div>
+                <div>
+                    <label class="block mb-1 font-semibold">Tiempo entre mediciones (minutos)</label>
+                    <input type="number" id="dt" class="border p-2 w-full rounded" value="60">
+                </div>
+            </div>
+
+            <button onclick="calcularEnfriamiento()" class="mt-4 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Calcular</button>
+
+            <p class="mt-4 font-semibold">Hora estimada de muerte: <span id="resultadoEnfriamiento"></span></p>
+        </section>
+
+    </main>
+
+    <script>
+        function calcularDecaimiento() {
+            const porcentaje = parseFloat(document.getElementById("porcentaje").value)/100;
+            const errorP = parseFloat(document.getElementById("errorPorcentaje").value)/100;
+            const T_half = 5730;
+
+            // Constante k
+            const k = Math.log(0.5)/T_half;
+
+            // Tiempo t
+            const t = Math.log(porcentaje)/k;
+
+            // Propagacion de error simple: dt = |dt/dP| * dP
+            const dt = Math.abs(1/k * (1/porcentaje)) * errorP;
+
+            document.getElementById("resultadoDecaimiento").innerText = Math.round(t);
+            document.getElementById("errorDecaimiento").innerText = dt.toFixed(1);
+        }
+
+        function calcularEnfriamiento() {
+            const T0 = parseFloat(document.getElementById("T0").value);
+            const Ts = parseFloat(document.getElementById("Ts").value);
+            const T1 = parseFloat(document.getElementById("T1").value);
+            const T2 = parseFloat(document.getElementById("T2").value);
+            const dt = parseFloat(document.getElementById("dt").value);
+
+            // Constante k
+            const k = -Math.log((T2 - Ts)/(T1 - Ts))/dt;
+
+            // Tiempo desde T0 hasta T1
+            const t0 = -Math.log((T1 - Ts)/(T0 - Ts))/k;
+
+            const fecha = new Date();
+            fecha.setHours(fecha.getHours() - t0/60); // tiempo en horas
+            const hora = fecha.getHours().toString().padStart(2,'0');
+            const minuto = fecha.getMinutes().toString().padStart(2,'0');
+
+            document.getElementById("resultadoEnfriamiento").innerText = `${hora}:${minuto}`;
+        }
+    </script>
+
+</body>
+</html>
